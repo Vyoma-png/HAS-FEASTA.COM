@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HAS-FEASTA ICE CREAMS</title>
+    <meta name="description" content="An exclusive, artisanal ice cream experience. Has-Feasta offers legendary, rare flavors with a strict production limit of only 10 pints per day, delivering a fleeting moment of pure joy." />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              darkest: '#1a0033',
+              dark: '#330066',
+              purple: '#4a0080',
+              hotpink: '#ff69b4',
+              lavender: '#e6e6fa',
+              plum: '#dda0dd',
+              orchid: '#da70d6',
+              'blue-violet': '#8a2be2',
+            },
+          },
+          fontFamily: {
+            serif: ['Georgia', 'serif'],
+          },
+          keyframes: {
+            fadeInUp: {
+              'from': { opacity: '0', transform: 'translateY(50px)' },
+              'to': { opacity: '1', transform: 'translateY(0)' },
+            },
+            backgroundFloat: {
+              '0%': { transform: 'translate(0, -50px) rotate(-10deg)' },
+              '25%': { transform: 'translate(50px, 0) rotate(0deg)' },
+              '50%': { transform: 'translate(0, 50px) rotate(10deg)' },
+              '75%': { transform: 'translate(-50px, 0) rotate(0deg)' },
+              '100%': { transform: 'translate(0, -50px) rotate(-10deg)' },
+            },
+            backgroundFloat2: {
+              '0%': { transform: 'translate(0, 40px) rotate(10deg) scale(0.9)' },
+              '25%': { transform: 'translate(-40px, 0) rotate(0deg) scale(1)' },
+              '50%': { transform: 'translate(0, -40px) rotate(-10deg) scale(0.9)' },
+              '75%': { transform: 'translate(40px, 0) rotate(0deg) scale(1)' },
+              '100%': { transform: 'translate(0, 40px) rotate(10deg) scale(0.9)' },
+            },
+            rainbow: {
+              '0%': { filter: 'hue-rotate(0deg) saturate(1.5)' },
+              '100%': { filter: 'hue-rotate(360deg) saturate(1.5)' },
+            },
+            pulseGlow: {
+              '0%, 100%': { 'box-shadow': '0 0 20px rgba(255, 105, 180, 0.4)' },
+              '50%': { 'box-shadow': '0 0 35px rgba(255, 105, 180, 0.7)' },
+            },
+          },
+          animation: {
+            fadeInUp: 'fadeInUp 1s ease-out forwards',
+            backgroundFloat: 'backgroundFloat 16s ease-in-out infinite',
+            backgroundFloat2: 'backgroundFloat2 20s ease-in-out infinite',
+            rainbow: 'rainbow 5s ease-in-out infinite alternate',
+            pulseGlow: 'pulseGlow 2.5s ease-in-out infinite',
+          },
+          fontSize: {
+            '28rem': '28rem',
+          }
+        },
+      },
+      plugins: [],
+    }
+    </script>
+    <style>
+      body {
+          font-family: Georgia, serif;
+          -webkit-font-smoothing: antialiased;
+          -moz-osx-font-smoothing: grayscale;
+          cursor: none;
+      }
+      ::selection {
+          background-color: rgba(255, 105, 180, 0.5);
+          color: white;
+      }
+    </style>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body class="bg-brand-darkest text-white">
+    <noscript>You need to enable JavaScript to run this app.</noscript>
+    <div id="root"></div>
+    <script type="module">
+        import React, { useState, useEffect, useRef, useCallback } from 'https://esm.sh/react@19.1.1';
+        import ReactDOM from 'https://esm.sh/react-dom@19.1.1/client';
+
+        // --- CONSTANTS ---
+        const FLAVORS = [
+          {
+            name: "Himalayan Salted Caramel & Black Truffle",
+            description: "A sophisticated blend of sweet, house-made caramel, flakes of Himalayan pink salt, and earthy undertones of Italian black truffle.",
+            price: "INR 750",
+          },
+          {
+            name: "Kyoto Matcha & Cherry Blossom",
+            description: "Ceremonial grade matcha from Uji, Japan, swirled with a delicate, floral sakura (cherry blossom) infusion.",
+            price: "INR 1100",
+          },
+          {
+            name: "Madagascar Vanilla Bean & 24k Gold",
+            description: "The purest vanilla from Madagascar, slow-churned for ultimate creaminess and flecked with edible 24-karat gold leaf.",
+            price: "INR 1350",
+          },
+          {
+            name: "Ruby Chocolate & Rosewater Pistachio",
+            description: "Rare ruby chocolate provides a natural berry-like tartness, complemented by aromatic rosewater and crunchy, roasted pistachios.",
+            price: "INR 1500",
+          },
+        ];
+
+        const INITIAL_GALLERY_IMAGES = [
+            "https://upload.wikimedia.org/wikipedia/commons/d/da/Strawberry_ice_cream_cone_%285076899310%29.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/thumb/3/31/Ice_Cream_dessert_02.jpg/500px-Ice_Cream_dessert_02.jpg",
+            "https://images.contentstack.io/v3/assets/bltcedd8dbd5891265b/blt3f555c029f6d5e66/679164e781dcb151cd60b98d/facts-about-ice-cream-ice-cream-sundae.jpeg?q=70&width=1920&auto=webp",
+        ];
+
+        // --- HOOKS ---
+        const useScrollAnimation = () => {
+            const [isVisible, setIsVisible] = useState(false);
+            const ref = useRef(null);
+
+            useEffect(() => {
+                const element = ref.current;
+                if (!element) return;
+
+                const observer = new IntersectionObserver(
+                    ([entry]) => {
+                        if (entry.isIntersecting) {
+                            setIsVisible(true);
+                            observer.unobserve(element);
+                        }
+                    },
+                    { 
+                        threshold: 0.1,
+                        rootMargin: '0px 0px -50px 0px'
+                    }
+                );
+
+                observer.observe(element);
+
+                return () => {
+                    if (element) {
+                        observer.unobserve(element);
+                    }
+                };
+            }, []);
+
+            const animationClasses = isVisible
+                ? 'opacity-100 translate-y-0'
+                : 'opacity-0 translate-y-10';
+
+            return { ref, animationClasses };
+        };
+
+        // --- COMPONENTS ---
+        const CustomCursor = () => {
+          const [position, setPosition] = useState({ x: -100, y: -100 });
+          const [isHovering, setIsHovering] = useState(false);
+          const [isHidden, setIsHidden] = useState(true);
+
+          const updateInteractiveElements = useCallback(() => {
+            const onMouseEnter = () => setIsHovering(true);
+            const onMouseLeave = () => setIsHovering(false);
+
+            const interactiveElements = document.querySelectorAll(
+              'a, button, [role="button"], input, .interactive-hover'
+            );
+            
+            interactiveElements.forEach(el => {
+              el.addEventListener('mouseenter', onMouseEnter);
+              el.addEventListener('mouseleave', onMouseLeave);
+            });
+
+            return () => {
+              interactiveElements.forEach(el => {
+                el.removeEventListener('mouseenter', onMouseEnter);
+                el.removeEventListener('mouseleave', onMouseLeave);
+              });
+            };
+          }, []);
+
+          useEffect(() => {
+            const handleMouseMove = (e) => {
+              setPosition({ x: e.clientX, y: e.clientY });
+            };
+
+            const handleMouseLeave = () => setIsHidden(true);
+            const handleMouseEnter = () => setIsHidden(false);
+            
+            setIsHidden(false);
+            document.addEventListener('mousemove', handleMouseMove);
+            document.body.addEventListener('mouseleave', handleMouseLeave);
+            document.body.addEventListener('mouseenter', handleMouseEnter);
+            
+            const cleanupElements = updateInteractiveElements();
+
+            const observer = new MutationObserver(updateInteractiveElements);
+            observer.observe(document.body, { childList: true, subtree: true });
+
+            return () => {
+              document.removeEventListener('mousemove', handleMouseMove);
+              document.body.removeEventListener('mouseleave', handleMouseLeave);
+              document.body.removeEventListener('mouseenter', handleMouseEnter);
+              cleanupElements();
+              observer.disconnect();
+            };
+          }, [updateInteractiveElements]);
+
+          const cursorClasses = `
+            fixed w-5 h-5 rounded-full pointer-events-none z-[9999] transition-all duration-200 ease-out
+            hidden md:block
+            ${isHidden ? 'opacity-0 scale-0' : 'opacity-100'}
+            ${isHovering 
+                ? 'scale-[2.5] bg-brand-hotpink shadow-lg shadow-brand-hotpink/50' 
+                : 'bg-brand-lavender/70 shadow-lg shadow-brand-lavender/30'
+            }
+          `;
+
+          return React.createElement('div', {
+            className: cursorClasses,
+            style: {
+              left: position.x,
+              top: position.y,
+              transform: 'translate(-50%, -50%)',
+            },
+          });
+        };
+
+        const FlavorCard = ({ flavor, index }) => {
+            const { ref, animationClasses } = useScrollAnimation();
+
+            const cardClasses = `
+                bg-white/5 backdrop-blur-lg rounded-3xl p-8
+                border-2 border-transparent 
+                hover:border-brand-hotpink/50
+                hover:-translate-y-3
+                shadow-lg shadow-brand-purple/10 hover:shadow-2xl hover:shadow-brand-hotpink/30
+                transition-all duration-400 ease-out
+                ${animationClasses}
+            `;
+
+            return React.createElement('div', { ref, className: cardClasses, style: { transitionDelay: `${index * 100}ms` } },
+                React.createElement('h3', { className: "text-2xl font-bold mb-3 bg-clip-text text-transparent bg-gradient-to-r from-brand-lavender to-brand-hotpink" }, flavor.name),
+                React.createElement('p', { className: "text-brand-lavender/80 leading-relaxed mb-5 h-32" }, flavor.description),
+                React.createElement('div', { className: "text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-brand-hotpink to-cyan-400" }, flavor.price)
+            );
+        };
+
+        const Flavors = () => {
+            return React.createElement('section', { id: "flavors", className: "py-24 px-4 md:px-12 bg-gradient-to-b from-brand-purple to-brand-darkest relative" },
+                React.createElement('div', { className: "absolute inset-0 opacity-20 bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22%3E%3Cdefs%3E%3CradialGradient%20id=%22g%22%3E%3Cstop%20offset=%220%25%22%20stop-color=%22%23e6e6fa%22%20stop-opacity=%220.1%22/%3E%3Cstop%20offset=%22100%25%22%20stop-color=%22transparent%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle%20cx=%2225%22%20cy=%2225%22%20r=%222%22%20fill=%22url(%23g)%22/%3E%3Ccircle%20cx=%2275%22%20cy=%2275%22%20r=%221.5%22%20fill=%22url(%23g)%22/%3E%3C/svg%3E')]" }),
+                React.createElement('div', { className: "text-center mb-16 relative" },
+                    React.createElement('h2', { className: "text-4xl md:text-5xl font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-brand-lavender via-brand-plum to-brand-hotpink drop-shadow-lg" }, "Artisanal Flavors")
+                ),
+                React.createElement('div', { className: "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 max-w-7xl mx-auto relative" },
+                    FLAVORS.map((flavor, index) => React.createElement(FlavorCard, { key: flavor.name, flavor: flavor, index: index }))
+                )
+            );
+        };
+
+        const GalleryItem = ({ src, index, onRemove, isOwnerView }) => {
+            const { ref, animationClasses } = useScrollAnimation();
+            const rotationClass = index % 2 === 0 ? 'hover:rotate-2' : 'hover:-rotate-2';
+            const borderColorClass = index % 2 === 0 ? 'hover:border-cyan-400' : 'hover:border-brand-hotpink';
+            const shadowColorClass = index % 2 === 0 ? 'hover:shadow-cyan-400/40' : 'hover:shadow-brand-hotpink/40';
+
+            return React.createElement('div', {
+                    ref: ref,
+                    className: `interactive-hover group relative aspect-square bg-white/5 rounded-2xl border-2 border-brand-plum/20 shadow-lg shadow-brand-purple/20 overflow-hidden transform transition-all duration-400 ease-in-out hover:scale-105 ${rotationClass} ${borderColorClass} ${shadowColorClass} ${animationClasses}`,
+                    style: { transitionDelay: `${index * 50}ms` }
+                },
+                React.createElement('img', { src: src, alt: `Ice Cream ${index + 1}`, className: "w-full h-full object-cover group-hover:saturate-150 transition-all duration-400" }),
+                isOwnerView && React.createElement('button', {
+                    onClick: () => onRemove(index),
+                    className: "absolute top-2 right-2 bg-red-600/80 text-white w-6 h-6 rounded-full flex items-center justify-center text-xs opacity-0 group-hover:opacity-100 transition-opacity",
+                    "aria-label": "Remove image"
+                }, 'X')
+            );
+        };
+
+        const Gallery = () => {
+            const [images, setImages] = useState([]);
+            const [isOwnerView, setIsOwnerView] = useState(false);
+            const fileInputRef = useRef(null);
+
+            useEffect(() => {
+                try {
+                    const storedImages = localStorage.getItem('hasFeastaGallery');
+                    setImages(storedImages ? JSON.parse(storedImages) : INITIAL_GALLERY_IMAGES);
+                } catch (error) {
+                    console.error("Failed to load images from localStorage", error);
+                    setImages(INITIAL_GALLERY_IMAGES);
+                }
+            }, []);
+
+            useEffect(() => {
+                if (images.length > 0) {
+                    localStorage.setItem('hasFeastaGallery', JSON.stringify(images));
+                }
+            }, [images]);
+
+            const handleFileChange = (event) => {
+                if (event.target.files) {
+                    const files = Array.from(event.target.files);
+                    const newImageUrls = [];
+                    let filesRead = 0;
+                    
+                    if (files.length === 0) return;
+
+                    files.forEach(file => {
+                        const reader = new FileReader();
+                        reader.onloadend = () => {
+                            if (reader.result && typeof reader.result === 'string') {
+                                newImageUrls.push(reader.result);
+                            }
+                            filesRead++;
+                            if (filesRead === files.length) {
+                                setImages(prevImages => [...prevImages, ...newImageUrls]);
+                            }
+                        };
+                        reader.readAsDataURL(file);
+                    });
+                }
+            };
+            
+            const handleUploadClick = () => fileInputRef.current?.click();
+            
+            const handleClearGallery = () => {
+                if (window.confirm("Are you sure you want to clear all custom images? This cannot be undone.")) {
+                    setImages(INITIAL_GALLERY_IMAGES);
+                }
+            }
+            
+            const removeImage = (indexToRemove) => {
+                setImages(prevImages => prevImages.filter((_, index) => index !== indexToRemove));
+            };
+
+            const toggleOwnerView = () => {
+                if (!isOwnerView) {
+                    const pass = prompt("Enter owner password:");
+                    if (pass === "hasfeasta123") {
+                        setIsOwnerView(true);
+                    } else if (pass) {
+                        alert("Incorrect password.");
+                    }
+                } else {
+                    setIsOwnerView(false);
+                }
+            }
+
+            return React.createElement('section', { id: "gallery", className: "py-24 px-4 md:px-12 bg-gradient-to-b from-brand-darkest to-brand-purple relative" },
+                React.createElement('div', { className: "text-center mb-16" },
+                    React.createElement('h2', { className: "text-4xl md:text-5xl font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-brand-lavender via-brand-plum to-brand-hotpink drop-shadow-lg" }, "A Glimpse of Joy")
+                ),
+                isOwnerView && React.createElement('div', { className: "text-center mb-12 p-6 bg-white/5 backdrop-blur-sm rounded-xl max-w-lg mx-auto border border-brand-lavender/10" },
+                    React.createElement('h3', { className: "text-xl font-bold text-white mb-4" }, "Owner Controls"),
+                    React.createElement('div', { className: "flex flex-col sm:flex-row justify-center items-center gap-4" },
+                        React.createElement('button', { onClick: handleUploadClick, className: "bg-brand-hotpink text-white font-bold py-2 px-6 rounded-full transition-transform hover:scale-105 w-full sm:w-auto" }, "Add Images"),
+                        React.createElement('input', { type: "file", ref: fileInputRef, onChange: handleFileChange, multiple: true, accept: "image/*", className: "hidden" }),
+                        React.createElement('button', { onClick: handleClearGallery, className: "bg-brand-plum/50 text-white font-bold py-2 px-6 rounded-full transition-transform hover:scale-105 w-full sm:w-auto" }, "Reset Gallery")
+                    )
+                ),
+                React.createElement('div', { className: "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 md:gap-6 max-w-7xl mx-auto" },
+                    images.map((src, index) => React.createElement(GalleryItem, { key: `${src.substring(0, 30)}-${index}`, src, index, onRemove: removeImage, isOwnerView }))
+                ),
+                React.createElement('button', { onClick: toggleOwnerView, title: "Toggle Owner View", className: "fixed bottom-5 right-5 w-12 h-12 bg-black/30 backdrop-blur-sm rounded-full text-white/50 hover:text-white hover:bg-black/50 transition-all flex items-center justify-center z-50" },
+                    React.createElement('svg', { xmlns: "http://www.w3.org/2000/svg", className: "h-6 w-6", fill: "none", viewBox: "0 0 24 24", stroke: "currentColor" },
+                        React.createElement('path', { strokeLinecap: "round", strokeLinejoin: "round", strokeWidth: 2, d: "M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" })
+                    )
+                )
+            );
+        };
+
+        const Header = () => {
+          const [scrolled, setScrolled] = useState(false);
+
+          useEffect(() => {
+            const handleScroll = () => setScrolled(window.scrollY > 20);
+            window.addEventListener('scroll', handleScroll);
+            return () => window.removeEventListener('scroll', handleScroll);
+          }, []);
+
+          const navLinks = [
+            { name: 'Home', href: '#home' },
+            { name: 'Flavors', href: '#flavors' },
+            { name: 'Gallery', href: '#gallery' },
+            { name: 'Contact', href: '#contact' },
+          ];
+          
+          return React.createElement('header', { className: `fixed top-0 w-full z-50 transition-all duration-300 ${scrolled ? 'bg-brand-darkest/70 backdrop-blur-md border-b border-brand-lavender/10' : 'bg-transparent'}` },
+            React.createElement('nav', { className: "mx-auto px-6 py-4 flex justify-between items-center max-w-7xl" },
+                React.createElement('a', { href: "#home", className: "text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-brand-lavender via-brand-plum to-brand-orchid tracking-wider drop-shadow-[0_2px_4px_rgba(230,230,250,0.2)]" }, "HAS-FEASTA"),
+                React.createElement('ul', { className: "hidden md:flex items-center space-x-8" },
+                    navLinks.map(link => React.createElement('li', { key: link.name },
+                        React.createElement('a', { href: link.href, className: "text-brand-lavender/90 text-base hover:text-white transition-colors duration-300 relative group" },
+                            link.name,
+                            React.createElement('span', { className: "absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-brand-hotpink to-brand-orchid transition-all duration-300 group-hover:w-full" })
+                        )
+                    ))
+                )
+            )
+          );
+        };
+
+        const FloatingIceCream = () => {
+            return React.createElement('div', { className: "text-28rem leading-none", style: { textShadow: '0 10px 30px rgba(0, 0, 0, 0.2)' } },
+              React.createElement('span', null, '🍦')
+            );
+        };
+
+        const Hero = () => {
+            const handleCtaClick = () => {
+                document.getElementById('flavors')?.scrollIntoView({ behavior: 'smooth' });
+            };
+
+            return React.createElement('section', { id: "home", className: "h-screen min-h-[800px] flex items-center justify-center relative overflow-hidden bg-gradient-to-b from-brand-darkest via-brand-dark to-brand-purple" },
+                React.createElement('div', { className: "absolute inset-0 pointer-events-none overflow-hidden" },
+                    React.createElement('div', { className: "absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" },
+                        React.createElement('div', { className: "animate-backgroundFloat opacity-20" }, React.createElement(FloatingIceCream))
+                    ),
+                    React.createElement('div', { className: "absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" },
+                        React.createElement('div', { className: "animate-backgroundFloat2 opacity-15" }, React.createElement(FloatingIceCream))
+                    )
+                ),
+                React.createElement('div', { className: "relative z-10 max-w-4xl mx-auto px-6 w-full flex flex-col items-center" },
+                    React.createElement('div', { className: "text-center animate-fadeInUp", style: { animationDelay: '0.3s' } },
+                        React.createElement('h1', { className: "text-5xl md:text-7xl font-extrabold mb-4 bg-clip-text text-transparent bg-gradient-to-r from-brand-lavender via-brand-plum to-brand-hotpink animate-rainbow drop-shadow-lg" }, "HAS-FEASTA ICE CREAMS"),
+                        React.createElement('p', { className: "text-2xl md:text-3xl mb-6 text-brand-lavender/90 drop-shadow-md" }, "The Elusive Indulgence"),
+                        React.createElement('p', { className: "text-lg text-brand-plum/80 mb-10 max-w-xl mx-auto" }, "Only 10 pints per day. True luxury is rare."),
+                        React.createElement('button', { onClick: handleCtaClick, className: "text-white font-bold py-4 px-12 rounded-full text-lg uppercase tracking-wider bg-gradient-to-r from-brand-hotpink via-brand-orchid to-brand-blue-violet transform hover:-translate-y-1 transition-all duration-300 animate-pulseGlow" }, "Discover Flavors")
+                    )
+                )
+            );
+        };
+
+        const Footer = () => {
+            return React.createElement('footer', { id: "contact", className: "bg-gradient-to-t from-black/50 to-brand-darkest py-20 px-6 text-center border-t-2 border-brand-lavender/10 relative" },
+                React.createElement('div', { className: "absolute inset-0 bg-no-repeat bg-center opacity-20", style: { backgroundImage: 'radial-gradient(ellipse at center, rgba(230, 230, 250, 0.1) 0%, transparent 70%)' } }),
+                React.createElement('div', { className: "relative z-10 max-w-4xl mx-auto" },
+                    React.createElement('div', { className: "text-4xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-brand-lavender via-brand-plum to-brand-orchid tracking-wider mb-5 drop-shadow-lg" }, "HAS-FEASTA"),
+                    React.createElement('p', { className: "text-brand-plum text-lg mb-4" }, "The Elusive Indulgence - Limited to 10 pints per day"),
+                    React.createElement('p', { className: "text-brand-lavender/60 mb-8" }, "Contact us for pre-orders and custom flavors."),
+                    React.createElement('div', { className: "text-brand-hotpink/80 mb-12" }, "✨ Crafted with rare ingredients ✨ Made in small batches ✨ Pure artisanal joy ✨"),
+                    React.createElement('p', { className: "text-brand-lavender/40 text-sm mt-12"}, "Made by Vyoma")
+                )
+            );
+        };
+
+        function App() {
+          useEffect(() => {
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('href');
+                    if (!targetId) return;
+                    const targetElement = document.querySelector(targetId);
+                    if (targetElement) {
+                        targetElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                });
+            });
+          }, []);
+
+          return React.createElement('div', { className: "font-serif bg-brand-darkest text-white selection:bg-brand-hotpink/50 selection:text-white overflow-x-hidden" },
+            React.createElement(CustomCursor),
+            React.createElement(Header),
+            React.createElement('main', null,
+                React.createElement(Hero),
+                React.createElement(Flavors),
+                React.createElement(Gallery)
+            ),
+            React.createElement(Footer)
+          );
+        }
+
+        // --- RENDER APP ---
+        const rootElement = document.getElementById('root');
+        if (rootElement) {
+          const root = ReactDOM.createRoot(rootElement);
+          root.render(React.createElement(React.StrictMode, null, React.createElement(App)));
+        } else {
+          console.error("Could not find root element to mount to");
+        }
+    </script>
+<script type="module" src="/index.tsx"></script>
+</body>
+</html>
